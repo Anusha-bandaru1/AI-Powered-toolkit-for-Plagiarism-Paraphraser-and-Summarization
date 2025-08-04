@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🧠 AI-Powered Plagiarism Checker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(120deg, #fddb92, #d1fdff);
+      font-family: 'Segoe UI', sans-serif;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    }
+    .fade-in {
+      animation: fadeIn 0.8s ease-in-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start py-12 px-4">
+
+  <div class="text-center text-gray-800 mb-8 fade-in">
+    <h1 class="text-4xl md:text-5xl font-bold drop-shadow-lg">🧠 Gemini AI Plagiarism Checker</h1>
+    <p class="text-lg mt-2 text-gray-700">Detect plagiarism, AI-written content, and get improvement tips.</p>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" class="w-full max-w-3xl glass rounded-xl p-8 text-gray-800 fade-in">
+    {% csrf_token %}
+    <div class="mb-6">
+      <label class="font-semibold text-lg mb-2 block">✍ Paste your text manually:</label>
+      <textarea name="manual_text" rows="8" placeholder="Paste or type your text here..." class="w-full p-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none resize-y bg-white">{{ original }}</textarea>
+    </div>
+
+    <div class="mb-6">
+      <label class="font-semibold text-lg mb-2 block">📎 Or upload a file (.txt, .pdf, .docx):</label>
+      <input type="file" name="file_input" accept=".txt,.pdf,.docx" class="block w-full text-sm text-gray-700 file:bg-blue-100 file:border-none file:rounded-md file:px-4 file:py-2 file:text-blue-700 hover:file:bg-blue-200" />
+    </div>
+
+    <div class="text-center">
+      <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-8 rounded-lg shadow-md transition transform hover:scale-105">
+        🔍 Check Plagiarism
+      </button>
+    </div>
+  </form>
+
+  {% if result %}
+    <div class="mt-12 w-full max-w-4xl fade-in space-y-8 text-gray-900">
+
+      <div class="glass p-6 rounded-xl">
+        <h2 class="text-2xl font-bold mb-4 text-blue-700">📊 Summary</h2>
+        <div class="flex flex-wrap gap-6 text-base text-gray-800 mb-6">
+          <span>🌐 Detected Language: <strong>{{ language }}</strong></span>
+          <span>🤖 AI-Generated: <strong>{{ ai_percent }}%</strong></span>
+          <span>🧑 Human-Written: <strong>{{ human_percent }}%</strong></span>
+        </div>
+
+        {% if pie_chart_url %}
+          <div class="mt-4 text-center">
+            <img src="{% static 'images/pie_chart.png' %}" alt="Pie Chart" class="w-64 mx-auto rounded-lg shadow-md">
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="glass p-6 rounded-xl">
+        <h2 class="text-2xl font-bold mb-4 text-blue-700">📄 Full AI Analysis Report</h2>
+        <pre class="whitespace-pre-wrap text-gray-800 text-base bg-white p-4 rounded-lg shadow-inner">{{ result }}</pre>
+      </div>
+    </div>
+  {% endif %}
+
+</body>
+</html>

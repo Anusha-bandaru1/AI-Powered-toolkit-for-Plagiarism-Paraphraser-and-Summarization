@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>✨ AI-Powered Text Summarizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(120deg, #89f7fe, #66a6ff);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+    .fade-in {
+      animation: fadeIn 1s ease-in-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center px-4 py-8">
+
+  <div class="text-center text-white mb-6">
+    <h1 class="text-4xl md:text-5xl font-bold drop-shadow-lg">📄 Gemini AI Summarizer</h1>
+    <p class="text-lg mt-2">Summarize long texts or files in seconds using AI</p>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" class="w-full max-w-3xl glass rounded-xl p-8 text-gray-800 fade-in">
+    {% csrf_token %}
+    <div class="mb-6">
+      <label class="font-semibold text-lg mb-2 block">✍ Paste your text manually:</label>
+      <textarea name="manual_text" rows="8" placeholder="Type or paste text here..." class="w-full p-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none resize-y bg-white">{{ original }}</textarea>
+      <div class="text-sm text-gray-600 mt-1" id="textStats">Words: 0 | Lines: 0</div>
+    </div>
+
+    <div class="mb-6">
+      <label class="font-semibold text-lg mb-2 block">📎 Or upload a file (.txt, .pdf, .docx):</label>
+      <input type="file" name="file_input" accept=".txt,.pdf,.docx" class="block w-full text-sm text-gray-700 file:bg-blue-100 file:border-none file:rounded-md file:px-4 file:py-2 file:text-blue-700 hover:file:bg-blue-200" />
+    </div>
+
+    <div class="text-center">
+      <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg shadow-md transition transform hover:scale-105">
+        🔍 Summarize
+      </button>
+    </div>
+  </form>
+
+  {% if summary %}
+    <div class="mt-12 w-full max-w-3xl fade-in">
+      <div class="glass p-6 rounded-xl text-white">
+        <h2 class="text-2xl font-bold mb-4">📌 Summary</h2>
+        <div class="flex flex-wrap gap-6 text-sm md:text-base mb-6">
+          <span>🧾 Lines: {{ summary.splitlines|length }}</span>
+          <span>✒ Words: {{ summary|wordcount }}</span>
+          <span>⏱ Est. Reading Time: {{ summary|wordcount|divisibleby:200|yesno:"1 min,2+ mins" }}</span>
+        </div>
+        <ol class="list-decimal ml-6 space-y-4 text-lg text-white">
+          {% for line in summary.splitlines %}
+            {% if line.strip %}
+              <li class="fade-in">{{ line }}</li>
+            {% endif %}
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+  {% endif %}
+
+  <script>
+    const textarea = document.querySelector('textarea[name="manual_text"]');
+    const statsBox = document.getElementById('textStats');
+    if (textarea && statsBox) {
+      textarea.addEventListener('input', () => {
+        const text = textarea.value;
+        const words = text.trim().split(/\s+/).filter(Boolean).length;
+        const lines = text.trim().split('\n').filter(line => line.trim() !== '').length;
+        statsBox.textContent = Words: ${words} | Lines: ${lines};
+      });
+    }
+  </script>
+</body>
+</html>

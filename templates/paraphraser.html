@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>📝 AI-Powered Paraphrase Checker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      font-family: 'Segoe UI', sans-serif;
+      color: #f0f0f0;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    }
+    .fade-in {
+      animation: fadeIn 0.8s ease-in-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style> 
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start py-12 px-4">
+
+  <div class="text-center mb-8 fade-in">
+    <h1 class="text-4xl md:text-5xl font-bold text-white drop-shadow-lg">📝 Paraphrase Detection Tool</h1>
+    <p class="text-lg mt-2 text-gray-200">Compare two texts to detect plagiarism, paraphrasing, and unique content.</p>
+  </div>
+
+  <form method="POST" class="w-full max-w-4xl glass rounded-xl p-8 fade-in text-white">
+    {% csrf_token %}
+    <div class="mb-6">
+      <label class="block font-semibold text-lg mb-2">📘 Original Text:</label>
+      <textarea name="original" rows="6" placeholder="Enter original text..." class="w-full p-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-300 text-gray-900 resize-y">{{ original }}</textarea>
+    </div>
+
+    <div class="mb-6">
+      <label class="block font-semibold text-lg mb-2">📄 Student Submission:</label>
+      <textarea name="student" rows="6" placeholder="Enter student's submission..." class="w-full p-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-300 text-gray-900 resize-y">{{ student }}</textarea>
+    </div>
+
+    <div class="text-center">
+      <button type="submit" class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-3 px-8 rounded-lg shadow-md transition transform hover:scale-105">
+        🔍 Check Paraphrase
+      </button>
+    </div>
+  </form>
+
+  {% if results %}
+    <div class="mt-12 w-full max-w-5xl space-y-8 fade-in text-white">
+      <div class="glass p-6 rounded-xl">
+        <h2 class="text-2xl font-bold mb-4 text-yellow-300">📄 Detailed Results</h2>
+        {% for res in results %}
+          <div class="bg-white bg-opacity-10 p-4 rounded-lg shadow-inner mb-4">
+            <p><strong>Label:</strong> <span class="text-red-300">{{ res.label }}</span></p>
+            <p><strong>Sentence:</strong> {{ res.sentence }}</p>
+            <p><em>Matched:</em> {{ res.match }}</p>
+            <p><em>Score:</em> {{ res.score }}</p>
+            {% if res.rewrite %}
+              <p><em>🛠 Rewrite Suggestion:</em> <span class="text-green-200">{{ res.rewrite }}</span></p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+</body>
+</html>
